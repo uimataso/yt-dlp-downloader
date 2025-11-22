@@ -1,0 +1,15 @@
+# vim: noet ts=15 sts=0 sw=0
+
+# list of output template and channel to download.
+# line start with '#' will be ignored.
+#
+# note: template_name should only contain ASCII alphanumeric character.
+
+# format: "template_name = output_template"
+videos	= %(channel)s/videos/%(upload_date)s_%(id)s_%(title)s.%(ext)s
+releases	= %(channel)s/releases/%(playlist)s/%(upload_date)s_%(id)s_%(title)s.%(ext)s
+playlist	= %(playlist)s/%(upload_date)s_%(id)s_%(title)s.%(ext)s
+
+# format: "template url"
+videos	https://www.youtube.com/@{channel_name}/videos
+releases	https://www.youtube.com/@{channel_name}/releases

@@ -1,0 +1,42 @@
+#!/usr/bin/env sh
+
+list_file='./list'
+download_dir="$HOME/dl/yt-dlp"
+
+download() {
+    output="$1"
+    url="$2"
+
+    yt-dlp \
+        --download-archive "$download_dir/archive" \
+        --sleep-requests 1 \
+        --sleep-interval 1 \
+        --max-sleep-interval 5 \
+        --limit-rate 5M \
+        --embed-thumbnail \
+        --embed-metadata \
+        --merge-output-format mp4 \
+        --paths "$download_dir" \
+        --output "$output" \
+        "$url"
+}
+
+# get the templates
+templates="$(grep -v -e '\s*#' -e '^$' "$list_file" |
+    sed -n 's/^\(\S\+\)\s*=\s*\(.*\)$/\1:\2/p')"
+
+# iter thought all url
+grep -v -e '\s*#' -e '^$' "$list_file" |
+    sed -n 's/^\(\S\+\)\s\+\([^=]\S*\)$/\1:\2/p' |
+    while IFS=':' read -r template_name url; do
+        template="$(echo "$templates" | grep "^$template_name:" | sed 's/[^:]*://')"
+
+        if [ -z "$template" ]; then
+            printf '\e[0;31;1m%s\e[0m\n' "template '$template_name' didn't existed, skip" >&2
+            continue
+        fi
+
+        printf '\e[0;32;1m%s\e[0m\n' "download for $url" >&2
+
+        download "$template" "$url"
+    done
